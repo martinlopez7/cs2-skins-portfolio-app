@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using CS2Skins.Backend.Services;
 
 namespace CS2Skins.Backend.Controllers
 {
@@ -14,10 +15,12 @@ namespace CS2Skins.Backend.Controllers
     public class InventoryController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly ISteamPriceService _steamPriceService;
 
-        public InventoryController(AppDbContext context)
+        public InventoryController(AppDbContext context, ISteamPriceService steamPriceService)
         {
             _context = context;
+            _steamPriceService = steamPriceService;
         }
 
         // GET: api/inventory
@@ -26,11 +29,18 @@ namespace CS2Skins.Backend.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var items = await _context.UserInventoryItems
+            var itemsDb = await _context.UserInventoryItems
                                       .Where(x => x.UserId == userId)
                                       .ToListAsync();
 
-            return Ok(items);
+            if (!itemsDb.Any())
+            {
+                return Ok(new List<InventoryWithPriceDto>());
+            }
+
+            var itemsWithPrice = await _steamPriceService.EnrichWithPricesAsync(itemsDb);
+
+            return Ok(itemsWithPrice);
         }
 
         // POST: api/inventory/add

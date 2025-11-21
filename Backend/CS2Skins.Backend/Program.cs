@@ -21,6 +21,11 @@ namespace CS2Skins.Backend
 
             builder.Services.AddHttpClient<ISkinsService, SkinsService>();
 
+            builder.Services.AddHttpClient<ISteamPriceService, SteamPriceService>(client =>
+            {
+                client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (CS2SkinsApp Student Project)");
+            });
+
             builder.Services.AddIdentity<IdentityUser, IdentityRole>()
                 .AddEntityFrameworkStores<AppDbContext>()
                 .AddDefaultTokenProviders();
