@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import api from '../api/axios';
 import { useNavigate, Link } from 'react-router-dom';
+import Swal from 'sweetalert2';
 
 function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -20,7 +21,13 @@ function RegisterPage() {
 
       localStorage.setItem('token', response.data.token);
 
-      alert('¡Cuenta creada! Entrando al sistema...');
+      Swal.fire({
+        title: '¡Bienvenido!',
+        text: 'Cuenta creada correctamente',
+        icon: 'success',
+        timer: 2000,
+        showConfirmButton: false
+      });
 
       navigate('/');
 
@@ -30,7 +37,12 @@ function RegisterPage() {
         const serverErrors = err.response.data;
         setError(JSON.stringify(serverErrors) || 'Error al registrarse.');
       } else {
-        setError('Error al registrarse. Verifica la contraseña.');
+        Swal.fire({
+                title: 'Error',
+                text: 'Credenciales incorrectas o fallo en el servidor',
+                icon: 'error',
+                confirmButtonText: 'Intentar de nuevo'
+        });
       }
     }
   };

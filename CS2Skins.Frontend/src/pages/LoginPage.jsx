@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import api from '../api/axios'; // Importamos nuestra conexión
 import { useNavigate, Link } from 'react-router-dom';
+import Swal from 'sweetalert2';
 
 function LoginPage() {
   const [email, setEmail] = useState('');
@@ -20,10 +21,24 @@ function LoginPage() {
       localStorage.setItem('token', response.data.token);
       
       navigate('/'); // Volvemos al inicio
-      
+
+      Swal.fire({
+        title: '¡Bienvenido!',
+        text: 'Has iniciado sesión correctamente',
+        icon: 'success',
+        timer: 2000,
+        showConfirmButton: false
+      });
+
     } catch (err) {
       console.error(err);
-      setError('Error al entrar. Verifica tus credenciales.');
+
+      Swal.fire({
+        title: 'Error',
+        text: 'Credenciales incorrectas o fallo en el servidor',
+        icon: 'error',
+        confirmButtonText: 'Intentar de nuevo'
+      });
     }
   };
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../api/axios';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 
 function DashboardPage() {
   // --- ESTADOS (La memoria de la página) ---
@@ -45,7 +46,11 @@ function DashboardPage() {
     const wear = selectedWears[skin.id]; 
     
     if (!wear) {
-      alert("¡Por favor selecciona un estado (Wear) primero!");
+      Swal.fire({
+            title: 'Falta el estado',
+            text: 'Por favor selecciona un desgaste (Wear) primero',
+            icon: 'warning'
+      });
       return;
     }
 
@@ -61,23 +66,53 @@ function DashboardPage() {
       // Recargamos el inventario para ver el cambio y el precio nuevo
       const invRes = await api.get('/api/Inventory');
       setInventory(invRes.data);
-      alert('Skin añadida correctamente');
+
+      const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+      });
+
+      Toast.fire({
+            icon: 'success',
+            title: 'Skin añadida al inventario'
+      });
 
     } catch (error) {
       console.error(error);
-      alert('Error al añadir la skin');
+      Swal.fire('Error', 'No se pudo añadir la skin', 'error');
     }
   };
 
   // --- FUNCIÓN: Borrar Skin ---
   const handleDelete = async (id) => {
-    if (!confirm("¿Seguro que quieres borrarla?")) return;
-    try {
-      await api.delete(`/api/Inventory/${id}`);
-      // Actualizamos la lista visualmente quitando el borrado
-      setInventory(inventory.filter(item => item.id !== id));
-    } catch (error) {
-      console.error(error);
+
+    const result = await Swal.fire({
+        title: '¿Estás seguro?',
+        text: "No podrás recuperar esta skin",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Sí',
+        cancelButtonText: 'Cancelar'
+    });
+
+    if (result.isConfirmed) {
+        try {
+            await api.delete(`/api/Inventory/${id}`);
+            setInventory(inventory.filter(item => item.id !== id));
+
+            Swal.fire(
+                '¡Borrada!',
+                'La skin ha sido eliminada.',
+                'success'
+            );
+        } catch (error) {
+            Swal.fire('Error', 'No se pudo borrar', 'error');
+        }
     }
   };
 
