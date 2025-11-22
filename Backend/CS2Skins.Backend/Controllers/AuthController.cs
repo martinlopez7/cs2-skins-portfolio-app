@@ -29,17 +29,19 @@ namespace CS2Skins.Backend.Controllers
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
 
-            var user = new IdentityUser
-            {
-                UserName = model.Email,
-                Email = model.Email
-            };
-
+            var user = new IdentityUser { UserName = model.Email, Email = model.Email };
             var result = await _userManager.CreateAsync(user, model.Password);
 
             if (result.Succeeded)
             {
-                return Ok(new { message = "Usuario registrado con éxito" });
+                var token = GenerateJwtToken(user);
+
+                return Ok(new
+                {
+                    message = "Usuario registrado y logueado",
+                    token = token,
+                    userId = user.Id
+                });
             }
 
             return BadRequest(result.Errors);
@@ -54,33 +56,37 @@ namespace CS2Skins.Backend.Controllers
             if (result.Succeeded)
             {
                 var user = await _userManager.FindByEmailAsync(model.Email);
-
-                var claims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.NameIdentifier, user.Id),
-                    new Claim(ClaimTypes.Email, user.Email)
-                };
-
-                var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JwtSettings:Key"]));
-                var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-                var token = new JwtSecurityToken(
-                    claims: claims,
-                    expires: DateTime.Now.AddDays(7),
-                    signingCredentials: creds
-                );
-
-                var jwt = new JwtSecurityTokenHandler().WriteToken(token);
+                var token = GenerateJwtToken(user);
 
                 return Ok(new
                 {
                     message = "Login exitoso",
-                    token = jwt,
+                    token = token,
                     userId = user.Id
                 });
             }
 
             return Unauthorized(new { message = "Credenciales inválidas" });
+        }
+
+        private string GenerateJwtToken(IdentityUser user)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id),
+                new Claim(ClaimTypes.Email, user.Email)
+            };
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JwtSettings:Key"]));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            var token = new JwtSecurityToken(
+                claims: claims,
+                expires: DateTime.Now.AddDays(7),
+                signingCredentials: creds
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
         }
     }
 }
