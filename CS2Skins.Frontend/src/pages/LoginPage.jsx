@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import api from '../api/axios'; // Importamos nuestra conexión
-import { useNavigate } from 'react-router-dom'; // Para cambiar de página
+import { useNavigate, Link } from 'react-router-dom';
 
 function LoginPage() {
   const [email, setEmail] = useState('');
@@ -19,7 +19,6 @@ function LoginPage() {
       // Si sale bien, guardamos el token en la memoria del navegador
       localStorage.setItem('token', response.data.token);
       
-      alert('¡Login Correcto! Token guardado.');
       navigate('/'); // Volvemos al inicio
       
     } catch (err) {
@@ -53,6 +52,9 @@ function LoginPage() {
         </button>
       </form>
       {error && <p style={{ color: 'red', marginTop: '10px' }}>{error}</p>}
+      <p style={{ marginTop: '20px' }}>
+        ¿No tienes cuenta? <Link to="/register">Regístrate aquí</Link>
+      </p>
     </div>
   );
 }

@@ -32,7 +32,6 @@ namespace CS2Skins.Backend.Services
 
             return skins?
                 .Where(s => !string.IsNullOrEmpty(s.Image) && !string.IsNullOrEmpty(s.Name))
-                .Take(100)
                 .ToList() ?? new List<SkinExternalDto>();
         }
     }

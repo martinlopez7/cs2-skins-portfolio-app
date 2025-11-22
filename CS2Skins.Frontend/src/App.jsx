@@ -1,17 +1,30 @@
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage'; // <--- IMPORTAR
+import DashboardPage from './pages/DashboardPage';
+
+const PrivateRoute = ({ children }) => {
+  const token = localStorage.getItem('token');
+  return token ? children : <Navigate to="/login" />;
+};
 
 function App() {
   return (
     <BrowserRouter>
-      <nav style={{ padding: '20px', background: '#333', color: 'white', marginBottom: '20px' }}>
-        <Link to="/" style={{ color: 'white', marginRight: '15px', textDecoration: 'none' }}>Inicio</Link>
-        <Link to="/login" style={{ color: 'white', textDecoration: 'none' }}>Iniciar Sesión</Link>
-      </nav>
+      {/* Barra de navegación simple (opcional, pero útil para depurar) */}
+      {/* <nav>...</nav> Puedes quitarla si el Dashboard ya tiene su propio menú */}
 
       <Routes>
-        <Route path="/" element={<h1 style={{textAlign: 'center'}}>Bienvenido al Gestor de Skins CS2</h1>} />
+        {/* Ruta protegida */}
+        <Route path="/" element={
+          <PrivateRoute>
+            <DashboardPage />
+          </PrivateRoute>
+        } />
+        
+        {/* Rutas públicas */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} /> {/* <--- NUEVA RUTA */}
       </Routes>
     </BrowserRouter>
   );
