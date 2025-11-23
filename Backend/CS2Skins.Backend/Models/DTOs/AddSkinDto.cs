@@ -4,5 +4,6 @@
     {
         public string MarketHashName { get; set; }
         public string ImageUrl { get; set; }
+        public decimal? PurchasePrice { get; set; }
     }
 }

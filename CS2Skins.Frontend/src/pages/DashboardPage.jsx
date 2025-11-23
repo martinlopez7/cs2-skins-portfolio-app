@@ -42,48 +42,51 @@ function DashboardPage() {
 
   // --- FUNCIÓN: Añadir Skin ---
   const handleAddSkin = async (skin) => {
-    // Buscamos si el usuario seleccionó un desgaste específico
-    const wear = selectedWears[skin.id]; 
-    
-    if (!wear) {
-      Swal.fire({
-            title: 'Falta el estado',
-            text: 'Por favor selecciona un desgaste (Wear) primero',
-            icon: 'warning'
-      });
-      return;
-    }
-
-    // Creamos el nombre completo. Ej: "AK-47 | Redline (Field-Tested)"
-    const fullName = `${skin.name} (${wear})`;
-
-    try {
-      await api.post('/api/Inventory/add', {
-        marketHashName: fullName,
-        imageUrl: skin.image
-      });
+      const wear = selectedWears[skin.id];
       
-      // Recargamos el inventario para ver el cambio y el precio nuevo
-      const invRes = await api.get('/api/Inventory');
-      setInventory(invRes.data);
+      if (!wear) {
+        Swal.fire({ title: 'Falta el estado',
+                    text: 'Selecciona un desgaste primero',
+                    icon: 'warning' 
+                  });
+        return;
+      }
 
-      const Toast = Swal.mixin({
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true
+      const { value: priceInput } = await Swal.fire({
+        title: '¿Precio de compra original?',
+        text: 'Opcional. Usa punto para decimales (ej: 12.50)',
+        input: 'number',
+        inputAttributes: {
+        step: '0.01' 
+        },
+        inputPlaceholder: '0.00',
+        showCancelButton: true,
+        confirmButtonText: 'Añadir',
+        cancelButtonText: 'Cancelar'
       });
 
-      Toast.fire({
-            icon: 'success',
-            title: 'Skin añadida al inventario'
-      });
+      if (priceInput === undefined) return;
 
-    } catch (error) {
-      console.error(error);
-      Swal.fire('Error', 'No se pudo añadir la skin', 'error');
-    }
+      const fullName = `${skin.name} (${wear})`;
+
+      try {
+        await api.post('/api/Inventory/add', {
+          marketHashName: fullName,
+          imageUrl: skin.image,
+          purchasePrice: priceInput ? parseFloat(priceInput) : null 
+        });
+        
+        const invRes = await api.get('/api/Inventory');
+        setInventory(invRes.data);
+
+        const Toast = Swal.mixin({
+            toast: true, position: 'top-end', showConfirmButton: false, timer: 3000, timerProgressBar: true
+        });
+        Toast.fire({ icon: 'success', title: 'Skin añadida' });
+
+      } catch (error) {
+        Swal.fire('Error', 'No se pudo añadir la skin', 'error');
+      }
   };
 
   // --- FUNCIÓN: Borrar Skin ---
@@ -142,6 +145,31 @@ function DashboardPage() {
 
   if (loading) return <div style={{padding: 20}}>🚀 Cargando precios de Steam en paralelo...</div>;
 
+  // Función para pintar las ganancias/pérdidas en colores
+  const renderProfit = (currentPriceString, purchasePrice) => {
+    if (!purchasePrice || !currentPriceString || currentPriceString === 'N/A') return null;
+
+    // Limpiamos el precio de Steam (quitar € y espacios)
+    const currentPrice = parseFloat(currentPriceString.replace(/[^\d,.-]/g, '').replace(',', '.'));
+    
+    const profit = currentPrice - purchasePrice;
+    const isPositive = profit >= 0;
+
+    return (
+      <div style={{ fontSize: '0.85rem', marginTop: '5px', paddingTop: '5px', borderTop: '1px dashed #ccc' }}>
+        Compra: <b>{purchasePrice.toFixed(2)}€</b> <br/>
+        Profit: 
+        <span style={{ 
+            color: isPositive ? '#28a745' : '#dc3545', 
+            fontWeight: 'bold', 
+            marginLeft: '5px' 
+        }}>
+          {isPositive ? '+' : ''}{profit.toFixed(2)}€
+        </span>
+      </div>
+    );
+  };
+
   return (
     <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
       {/* CABECERA */}
@@ -171,6 +199,7 @@ function DashboardPage() {
                             <div style={{ color: item.priceFound ? 'green' : 'orange', fontWeight: 'bold' }}>
                                 {item.price}
                             </div>
+                            {renderProfit(item.price, item.purchasePrice)}
                         </div>
                         <button onClick={() => handleDelete(item.id)} style={{ background: 'transparent', border: '1px solid red', color: 'red', cursor: 'pointer', padding: 5 }}>🗑️</button>
                     </div>

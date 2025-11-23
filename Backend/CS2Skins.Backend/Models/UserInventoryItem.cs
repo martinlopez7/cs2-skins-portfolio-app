@@ -14,5 +14,8 @@ namespace CS2Skins.Backend.Models
         public string MarketHashName { get; set; } 
 
         public string? ImageUrl { get; set; } 
+
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal? PurchasePrice { get; set; }
     }
 }

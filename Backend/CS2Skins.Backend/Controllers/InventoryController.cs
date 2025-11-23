@@ -53,7 +53,8 @@ namespace CS2Skins.Backend.Controllers
             {
                 UserId = userId,
                 MarketHashName = model.MarketHashName,
-                ImageUrl = model.ImageUrl
+                ImageUrl = model.ImageUrl,
+                PurchasePrice = model.PurchasePrice
             };
 
             _context.UserInventoryItems.Add(newItem);

@@ -35,7 +35,8 @@ namespace CS2Skins.Backend.Services
                 MarketHashName = item.MarketHashName,
                 ImageUrl = item.ImageUrl,
                 Price = "N/A",
-                PriceFound = false
+                PriceFound = false,
+                PurchasePrice = item.PurchasePrice
             };
 
             try
