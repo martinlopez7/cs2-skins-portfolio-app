@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '../api/axios';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import InventoryCharts from '../components/InventoryCharts';
 
 function DashboardPage() {
   // --- ESTADOS (La memoria de la página) ---
@@ -182,6 +183,12 @@ function DashboardPage() {
             Cerrar Sesión
         </button>
       </header>
+
+      {/* --- AQUÍ INSERTAMOS LOS GRÁFICOS --- */}
+      {/* Solo mostramos gráficos si hay inventario y no está cargando */}
+      {!loading && inventory.length > 0 && (
+          <InventoryCharts inventory={inventory} />
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
         
