@@ -69,9 +69,8 @@ namespace CS2Skins.Backend.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            // Buscar la skin y asegurar que pertenece al usuario que intenta borrarla
             var item = await _context.UserInventoryItems
-                                     .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId);
+                                     .FirstOrDefaultAsync(x => x.Id == id);
 
             if (item == null) return NotFound("Skin no encontrada o no te pertenece");
 

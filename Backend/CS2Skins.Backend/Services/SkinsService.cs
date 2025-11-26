@@ -30,9 +30,7 @@ namespace CS2Skins.Backend.Services
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
             var skins = JsonSerializer.Deserialize<List<SkinExternalDto>>(jsonString, options);
 
-            return skins?
-                .Where(s => !string.IsNullOrEmpty(s.Image) && !string.IsNullOrEmpty(s.Name))
-                .ToList() ?? new List<SkinExternalDto>();
+            return skins.ToList();
         }
     }
 }

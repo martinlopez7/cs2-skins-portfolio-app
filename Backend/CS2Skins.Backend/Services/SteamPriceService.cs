@@ -16,11 +16,8 @@ namespace CS2Skins.Backend.Services
 
         public async Task<List<InventoryWithPriceDto>> EnrichWithPricesAsync(List<UserInventoryItem> items)
         {
-
-            // Por cada item en el inventario, creamos una "task" para buscar su precio.
             var tasks = items.Select(item => GetPriceForItemAsync(item));
 
-            // Task.WhenAll lanza todas las peticiones a la vez y espera a que todas terminen.
             var results = await Task.WhenAll(tasks);
 
             return results.ToList();
