@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Identity;
 
 namespace CS2Skins.Backend.Models
 {
@@ -9,6 +10,9 @@ namespace CS2Skins.Backend.Models
         public int Id { get; set; }
 
         public string UserId { get; set; }
+
+        [ForeignKey("UserId")]
+        public virtual IdentityUser User { get; set; }
 
         [Required]
         public string MarketHashName { get; set; } 
