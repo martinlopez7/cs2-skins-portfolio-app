@@ -1,0 +1,149 @@
+:root {
+  --bg-dark: #1b1b21;      
+  --bg-card: #2d2d35;       
+  --text-primary: #ffffff;
+  --text-secondary: #aaaaaa;
+  
+  --accent-blue: #36a5e5;  
+  --accent-red: #e54d4d;   
+  --accent-green: #4de588;  
+  
+  --gradient: linear-gradient(135deg, #2b2b36 0%, #1a1a20 100%);
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- LAYOUT GENERAL --- */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #3a3a45;
+}
+
+h1, h2 {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+/* --- TARJETAS (SkinCard) --- */
+.skins-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.skin-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 15px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid #3a3a45;
+}
+
+.skin-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  border-color: var(--accent-blue);
+}
+
+.card-image-container {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.card-image-container img {
+  max-width: 100%;
+  max-height: 100%;
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5));
+}
+
+.card-info h3 {
+  font-size: 0.95rem;
+  margin: 0 0 10px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- BOTONES Y INPUTS --- */
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+.action-btn {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  color: white;
+}
+
+.add-btn { background-color: var(--accent-blue); }
+.delete-btn { 
+  background-color: transparent; 
+  border: 1px solid var(--accent-red); 
+  color: var(--accent-red);
+}
+.delete-btn:hover { background-color: var(--accent-red); color: white; }
+
+.logout-btn {
+  background-color: #444;
+  color: white;
+  padding: 8px 16px;
+}
+
+input[type="text"], select {
+  background: #15151a;
+  border: 1px solid #444;
+  color: white;
+  padding: 10px;
+  border-radius: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* --- PROFIT Y PRECIOS --- */
+.price-info {
+  background: #222;
+  padding: 8px;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.profit-tag {
+  display: block;
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+
+.positive { color: var(--accent-green); }
+.negative { color: var(--accent-red); }

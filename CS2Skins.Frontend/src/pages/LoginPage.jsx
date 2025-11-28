@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import api from '../api/axios'; // Importamos nuestra conexión
+import api from '../api/axios'; 
 import { useNavigate, Link } from 'react-router-dom';
 import Swal from 'sweetalert2';
 
@@ -14,13 +14,11 @@ function LoginPage() {
     setError('');
 
     try {
-      // Hacemos la llamada al Backend
       const response = await api.post('/api/Auth/login', { email, password });
 
-      // Si sale bien, guardamos el token en la memoria del navegador
       localStorage.setItem('token', response.data.token);
       
-      navigate('/'); // Volvemos al inicio
+      navigate('/');
 
       Swal.fire({
         title: '¡Bienvenido!',

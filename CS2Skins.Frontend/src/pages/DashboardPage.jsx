@@ -3,18 +3,18 @@ import api from '../api/axios';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import InventoryCharts from '../components/InventoryCharts';
+import SkinCard from '../components/SkinCard';
 
 function DashboardPage() {
   // --- ESTADOS (La memoria de la página) ---
-  const [inventory, setInventory] = useState([]); // Tus skins guardadas
-  const [catalog, setCatalog] = useState([]);     // Todas las skins de GitHub
-  const [searchTerm, setSearchTerm] = useState(''); // Lo que escribes en el buscador
-  const [loading, setLoading] = useState(true);   // Para mostrar "Cargando..."
-  const [selectedWears, setSelectedWears] = useState({}); // Para guardar qué desgaste eliges en cada skin
+  const [inventory, setInventory] = useState([]); 
+  const [catalog, setCatalog] = useState([]);  
+  const [searchTerm, setSearchTerm] = useState(''); 
+  const [loading, setLoading] = useState(true);  
+  const [selectedWears, setSelectedWears] = useState({});
 
   const navigate = useNavigate();
 
-  // --- EFECTO: Se ejecuta al entrar en la página ---
   useEffect(() => {
     fetchData();
   }, []);
@@ -22,17 +22,14 @@ function DashboardPage() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      // 1. Pedimos el catálogo (GitHub vía Backend)
       const catalogRes = await api.get('/api/Skins');
       setCatalog(catalogRes.data);
 
-      // 2. Pedimos tu inventario (DB + Steam vía Backend)
       const inventoryRes = await api.get('/api/Inventory');
       setInventory(inventoryRes.data);
       
     } catch (error) {
       console.error("Error cargando datos:", error);
-      // Si da error de "No autorizado", mandamos al login
       if (error.response && error.response.status === 401) {
         navigate('/login');
       }
@@ -124,33 +121,27 @@ function DashboardPage() {
   const calculateTotal = () => {
     let total = 0;
     inventory.forEach(item => {
-        // Limpiamos el precio (quitamos el símbolo € y cambiamos coma por punto)
-        // Ej: "12,50€" -> 12.50
         if (item.price && item.price !== "N/A") {
             const cleanPrice = item.price.replace(/[^\d,.-]/g, '').replace(',', '.');
             total += parseFloat(cleanPrice);
         }
     });
-    return total.toFixed(2) + '€'; // Devolvemos con 2 decimales
+    return total.toFixed(2) + '€';
   };
 
-  // --- MANEJADOR DEL SELECTOR DE WEAR ---
   const handleWearChange = (skinId, wearName) => {
     setSelectedWears(prev => ({ ...prev, [skinId]: wearName }));
   };
 
-  // Filtrar catálogo por buscador
   const filteredCatalog = catalog.filter(s => 
     s.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   if (loading) return <div style={{padding: 20}}>🚀 Cargando precios de Steam en paralelo...</div>;
 
-  // Función para pintar las ganancias/pérdidas en colores
   const renderProfit = (currentPriceString, purchasePrice) => {
     if (!purchasePrice || !currentPriceString || currentPriceString === 'N/A') return null;
 
-    // Limpiamos el precio de Steam (quitar € y espacios)
     const currentPrice = parseFloat(currentPriceString.replace(/[^\d,.-]/g, '').replace(',', '.'));
     
     const profit = currentPrice - purchasePrice;
@@ -171,88 +162,95 @@ function DashboardPage() {
     );
   };
 
+  const getProfitElement = (currentPriceString, purchasePrice) => {
+    if (!purchasePrice || !currentPriceString || currentPriceString === 'N/A') return null;
+    const currentPrice = parseFloat(currentPriceString.replace(/[^\d,.-]/g, '').replace(',', '.'));
+    const profit = currentPrice - purchasePrice;
+    const isPositive = profit >= 0;
+
+    return (
+      <span className={`profit-tag ${isPositive ? 'positive' : 'negative'}`}>
+        {isPositive ? '▲' : '▼'} {profit.toFixed(2)}€
+      </span>
+    );
+  };
+
+  if (loading) return <div className="container" style={{textAlign:'center', marginTop: 50}}>🚀 Cargando datos...</div>;
+
   return (
-    <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
+    <div className="container">
+      
       {/* CABECERA */}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, borderBottom: '2px solid #eee', paddingBottom: 10 }}>
-        <h1>🔫 CS2 Inventory Manager</h1>
-        <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'green' }}>
-            Valor Total: {calculateTotal()}
+      <header>
+        <div>
+           <h1> Counter-Strike 2 Inventory Portfolio</h1>
         </div>
-        <button onClick={() => { localStorage.removeItem('token'); navigate('/login'); }} style={{ background: '#dc3545', color: 'white', border: 'none', padding: '8px 15px', cursor: 'pointer' }}>
-            Cerrar Sesión
-        </button>
+        
+        <div style={{ textAlign: 'right' }}>
+           <div style={{ fontSize: '1.8rem', fontWeight: 'bold', color: 'var(--accent-green)' }}>
+              {calculateTotal()}
+           </div>
+           <button className="logout-btn" onClick={() => { localStorage.removeItem('token'); navigate('/login'); }}>
+              Cerrar Sesión
+           </button>
+        </div>
       </header>
 
-      {/* --- AQUÍ INSERTAMOS LOS GRÁFICOS --- */}
-      {/* Solo mostramos gráficos si hay inventario y no está cargando */}
+      {/* GRÁFICOS */}
       {!loading && inventory.length > 0 && (
           <InventoryCharts inventory={inventory} />
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+      {/* LAYOUT PRINCIPAL: GRID RESPONSIVO */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '40px', marginTop: '20px' }}>
         
-        {/* COLUMNA IZQUIERDA: MI INVENTARIO */}
-        <div style={{ background: '#f8f9fa', padding: 15, borderRadius: 8 }}>
-            <h2>🎒 Mi Inventario ({inventory.length})</h2>
-            {inventory.length === 0 && <p>No tienes skins. ¡Añade algunas!</p>}
+        {/* SECCIÓN INVENTARIO */}
+        <section>
+            <h2 style={{ borderLeft: '4px solid var(--accent-green)', paddingLeft: '10px' }}>
+                🎒 Mi Inventario ({inventory.length})
+            </h2>
             
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="skins-grid">
                 {inventory.map(item => (
-                    <div key={item.id} style={{ display: 'flex', alignItems: 'center', background: 'white', padding: 10, borderRadius: 5, boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
-                        <img src={item.imageUrl} alt="skin" style={{ width: 60, height: 40, objectFit: 'contain', marginRight: 10 }} />
-                        <div style={{ flex: 1 }}>
-                            <strong>{item.marketHashName}</strong>
-                            <div style={{ color: item.priceFound ? 'green' : 'orange', fontWeight: 'bold' }}>
-                                {item.price}
-                            </div>
-                            {renderProfit(item.price, item.purchasePrice)}
-                        </div>
-                        <button onClick={() => handleDelete(item.id)} style={{ background: 'transparent', border: '1px solid red', color: 'red', cursor: 'pointer', padding: 5 }}>🗑️</button>
-                    </div>
+                    <SkinCard 
+                        key={item.id}
+                        skin={item}
+                        type="inventory"
+                        onAction={() => handleDelete(item.id)}
+                        profitData={getProfitElement(item.price, item.purchasePrice)}
+                    />
                 ))}
             </div>
-        </div>
+            {inventory.length === 0 && <p style={{color: '#666', fontStyle: 'italic'}}>Tu inventario está vacío.</p>}
+        </section>
 
-        {/* COLUMNA DERECHA: CATÁLOGO */}
-        <div>
-            <h2>🔎 Catálogo Global</h2>
+        {/* SECCIÓN CATÁLOGO */}
+        <section>
+            <h2 style={{ borderLeft: '4px solid var(--accent-blue)', paddingLeft: '10px' }}>
+                🔎 Catálogo Global
+            </h2>
+            
             <input 
                 type="text" 
-                placeholder="Buscar skin (ej: Asiimov)..." 
+                placeholder="Buscar skin por nombre..." 
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                style={{ width: '100%', padding: 10, marginBottom: 15, fontSize: 16 }}
+                style={{ marginBottom: '20px' }}
             />
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 10 }}>
-                {filteredCatalog.map(skin => (
-                    <div key={skin.id} style={{ border: '1px solid #ddd', padding: 10, borderRadius: 5, textAlign: 'center' }}>
-                        <img src={skin.image} alt={skin.name} style={{ width: '100%', height: 100, objectFit: 'contain' }} />
-                        <div style={{ fontWeight: 'bold', margin: '10px 0', fontSize: '0.9rem' }}>{skin.name}</div>
-                        
-                        {/* SELECTOR DE DESGASTE */}
-                        <select 
-                            style={{ width: '100%', padding: 5, marginBottom: 5 }}
-                            onChange={(e) => handleWearChange(skin.id, e.target.value)}
-                            defaultValue=""
-                        >
-                            <option value="" disabled>Elige estado...</option>
-                            {skin.wears?.map(w => (
-                                <option key={w.id} value={w.name}>{w.name}</option>
-                            ))}
-                        </select>
-
-                        <button 
-                            onClick={() => handleAddSkin(skin)}
-                            style={{ width: '100%', background: '#007bff', color: 'white', border: 'none', padding: 8, cursor: 'pointer' }}
-                        >
-                            Añadir +
-                        </button>
-                    </div>
+            <div className="skins-grid">
+                {filteredCatalog.slice(0, 100).map(skin => (
+                    <SkinCard 
+                        key={skin.id}
+                        skin={skin}
+                        type="catalog"
+                        onAction={handleAddSkin}
+                        wearOptions={skin.wears}
+                        onWearChange={handleWearChange}
+                    />
                 ))}
             </div>
-        </div>
+        </section>
 
       </div>
     </div>

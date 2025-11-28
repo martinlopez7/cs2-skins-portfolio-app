@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage'; // <--- IMPORTAR
+import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 
 const PrivateRoute = ({ children }) => {
@@ -11,8 +11,8 @@ const PrivateRoute = ({ children }) => {
 function App() {
   return (
     <BrowserRouter>
-      {/* Barra de navegación simple (opcional, pero útil para depurar) */}
-      {/* <nav>...</nav> Puedes quitarla si el Dashboard ya tiene su propio menú */}
+      {}
+      {}
 
       <Routes>
         {/* Ruta protegida */}
@@ -24,7 +24,7 @@ function App() {
         
         {/* Rutas públicas */}
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} /> {/* <--- NUEVA RUTA */}
+        <Route path="/register" element={<RegisterPage />} /> {}
       </Routes>
     </BrowserRouter>
   );
