@@ -22,7 +22,7 @@ function DashboardPage() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const catalogRes = await api.get('/api/Skins');
+      const catalogRes = await api.get('/api/ExternalSkins');
       setCatalog(catalogRes.data);
 
       const inventoryRes = await api.get('/api/Inventory');
@@ -68,7 +68,7 @@ function DashboardPage() {
       const fullName = `${skin.name} (${wear})`;
 
       try {
-        await api.post('/api/Inventory/add', {
+        await api.post('/api/UserSkins/add', {
           marketHashName: fullName,
           imageUrl: skin.image,
           purchasePrice: priceInput ? parseFloat(priceInput) : null 
@@ -103,7 +103,7 @@ function DashboardPage() {
 
     if (result.isConfirmed) {
         try {
-            await api.delete(`/api/Inventory/${id}`);
+            await api.delete(`/api/UserSkins/${id}`);
             setInventory(inventory.filter(item => item.id !== id));
 
             Swal.fire(

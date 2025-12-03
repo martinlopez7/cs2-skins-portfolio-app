@@ -22,7 +22,7 @@ namespace CS2Skins.Backend.Controllers
             _context = context;
             _steamPriceService = steamPriceService;
         }
-
+        
         // GET: api/inventory
         [HttpGet]
         public async Task<IActionResult> GetMyInventory()
@@ -43,41 +43,6 @@ namespace CS2Skins.Backend.Controllers
             return Ok(itemsWithPrice);
         }
 
-        // POST: api/inventory/add
-        [HttpPost("add")]
-        public async Task<IActionResult> AddSkin([FromBody] AddSkinDto model)
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            var newItem = new UserInventoryItem
-            {
-                UserId = userId,
-                MarketHashName = model.MarketHashName,
-                ImageUrl = model.ImageUrl,
-                PurchasePrice = model.PurchasePrice
-            };
-
-            _context.UserInventoryItems.Add(newItem);
-            await _context.SaveChangesAsync();
-
-            return Ok(new { message = "Skin añadida a tu inventario", item = newItem });
-        }
-
-        // DELETE: api/inventory/{id}   
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteSkin(int id)
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            var item = await _context.UserInventoryItems
-                                     .FirstOrDefaultAsync(x => x.Id == id);
-
-            if (item == null) return NotFound("Skin no encontrada o no te pertenece");
-
-            _context.UserInventoryItems.Remove(item);
-            await _context.SaveChangesAsync();
-
-            return Ok(new { message = "Skin eliminada" });
-        }
+        
     }
 }

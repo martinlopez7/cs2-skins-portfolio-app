@@ -5,11 +5,11 @@ namespace CS2Skins.Backend.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class SkinsController : ControllerBase
+    public class ExternalSkinsController : ControllerBase
     {
         private readonly ISkinsService _skinsService;
 
-        public SkinsController(ISkinsService skinsService)
+        public ExternalSkinsController(ISkinsService skinsService)
         {
             _skinsService = skinsService;
         }
