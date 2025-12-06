@@ -137,7 +137,7 @@ function DashboardPage() {
     s.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  if (loading) return <div style={{padding: 20}}>🚀 Cargando precios de Steam en paralelo...</div>;
+  if (loading) return <div style={{padding: 20}}> Cargando precios de Steam</div>;
 
   const renderProfit = (currentPriceString, purchasePrice) => {
     if (!purchasePrice || !currentPriceString || currentPriceString === 'N/A') return null;
@@ -207,7 +207,7 @@ function DashboardPage() {
         {/* SECCIÓN INVENTARIO */}
         <section>
             <h2 style={{ borderLeft: '4px solid var(--accent-green)', paddingLeft: '10px' }}>
-                🎒 Mi Inventario ({inventory.length})
+                Mi Inventario ({inventory.length})
             </h2>
             
             <div className="skins-grid">
@@ -227,7 +227,7 @@ function DashboardPage() {
         {/* SECCIÓN CATÁLOGO */}
         <section>
             <h2 style={{ borderLeft: '4px solid var(--accent-blue)', paddingLeft: '10px' }}>
-                🔎 Catálogo Global
+                Catálogo Global
             </h2>
             
             <input 

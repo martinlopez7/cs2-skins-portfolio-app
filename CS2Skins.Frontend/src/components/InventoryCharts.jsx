@@ -85,18 +85,18 @@ const InventoryCharts = ({ inventory }) => {
       
       {/* GRÁFICO DE BARRAS */}
       <div style={{ height: '300px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <h3 style={{marginBottom: 10, fontSize: '1rem', color: '#666'}}>🏆 Top 5 Skins Más Valiosas</h3>
+        <h3 style={{marginBottom: 10, fontSize: '1rem', color: '#666'}}>Top 5 Skins Más Valiosas</h3>
         <Bar options={{ maintainAspectRatio: false }} data={barData} />
       </div>
 
       {/* GRÁFICO DE DONUT */}
       <div style={{ height: '300px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <h3 style={{marginBottom: 10, fontSize: '1rem', color: '#666'}}>💰 Balance de Cuenta</h3>
+        <h3 style={{marginBottom: 10, fontSize: '1rem', color: '#666'}}>Balance de Cuenta</h3>
         <div style={{ width: '80%', height: '80%' }}>
             <Doughnut options={{ maintainAspectRatio: false }} data={doughnutData} />
         </div>
         <div style={{marginTop: 10, fontWeight: 'bold', color: isProfitable ? 'green' : 'red'}}>
-            {isProfitable ? '📈 Estás ganando dinero' : '📉 Estás perdiendo dinero'}
+            {isProfitable ? 'Estás ganando dinero' : 'Estás perdiendo dinero'}
         </div>
       </div>
 

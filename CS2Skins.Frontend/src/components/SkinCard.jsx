@@ -56,7 +56,7 @@ const SkinCard = ({ skin, type, onAction, wearOptions, onWearChange, profitData 
         className={`action-btn ${isInventory ? 'delete-btn' : 'add-btn'}`}
         onClick={() => onAction(skin)}
       >
-        {isInventory ? '🗑️ Borrar' : 'Añadir +'}
+        {isInventory ? 'Eliminar' : 'Añadir'}
       </button>
     </div>
   );
