@@ -1,9 +1,7 @@
 ﻿using CS2Skins.Backend.Data;
 using CS2Skins.Backend.Models;
 using CS2Skins.Backend.Models.DTOs;
-using CS2Skins.Backend.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -49,7 +47,7 @@ namespace CS2Skins.Backend.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             var item = await _context.UserInventoryItems
-                                     .FirstOrDefaultAsync(x => x.Id == id);
+                                     .FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId);
 
             if (item == null) return NotFound("Skin no encontrada o no te pertenece");
 
